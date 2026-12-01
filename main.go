@@ -1,14 +1,15 @@
 package main
 
 import (
-	_ "github.com/lib/pq"
+	"database/sql"
 	"fmt"
 	"log"
 	"os"
-	"database/sql"
 
-	"github.com/Lyebon/blog_aggregator/internal/database"
+	_ "github.com/lib/pq"
+
 	"github.com/Lyebon/blog_aggregator/internal/config"
+	"github.com/Lyebon/blog_aggregator/internal/database"
 )
 
 type state struct {
@@ -16,28 +17,28 @@ type state struct {
 	db  database.Queries
 }
 
-func main(){
+func main() {
 	cfg, err := config.Read()
 	if err != nil {
 		log.Fatalf("error reading config: %v", err)
 	}
 	fmt.Printf("Read config: %+v\n", cfg)
 
-	db, err := sql.Open("postgres", cfg.dbURL)
+	db, err := sql.Open("postgres", cfg.DbURL)
 	if err != nil {
 		log.Fatalf("error opening the database: %v", err)
 	}
 
-	database = database.New(db)
+	datab := database.New(db)
 
 	stt := state{
 		cfg: &cfg,
-		db:	 database,
+		db:  *datab,
 	}
 
-	han := make(map[string]func(*state, command) error) 
+	han := make(map[string]func(*state, command) error)
 	cmds := commands{
-		handler:han,
+		handler: han,
 	}
 	cmds.register("login", handlerLogin)
 	cmds.register("register", handlerRegister)
@@ -46,14 +47,14 @@ func main(){
 	if len(line) < 2 {
 		log.Fatalf("error: not command enter")
 	}
-	
+
 	cmd := command{
 		name: line[1],
 		args: line[2:],
 	}
 
 	err = cmds.run(&stt, cmd)
-	if err != nil{
+	if err != nil {
 		log.Fatalf("error login: %v", err)
 	}
 }
