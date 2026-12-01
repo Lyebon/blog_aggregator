@@ -8,9 +8,9 @@ import (
 
 const configFileName = ".gatorconfig.json"
 
-type Config struct{
-	DbURL 			string `json:"db_url"`
-	CurrentUserName	string `json:"current_user_name"`
+type Config struct {
+	DbURL           string `json:"db_url"`
+	CurrentUserName string `json:"current_user_name"`
 }
 
 func (cfg *Config) SetUser(userName string) error {
@@ -18,23 +18,23 @@ func (cfg *Config) SetUser(userName string) error {
 	return write(*cfg)
 }
 
-func getConfigFilePath()(string, error){
+func getConfigFilePath() (string, error) {
 	home, err := os.UserHomeDir()
-	if err != nil{
+	if err != nil {
 		return "", err
 	}
 	fullPath := filepath.Join(home, configFileName)
 	return fullPath, nil
 }
 
-func Read()(Config, error){
+func Read() (Config, error) {
 	fullPath, err := getConfigFilePath()
-	if err != nil{
+	if err != nil {
 		return Config{}, err
 	}
 
 	file, err := os.Open(fullPath)
-	if err != nil{
+	if err != nil {
 		return Config{}, err
 	}
 	defer file.Close()
