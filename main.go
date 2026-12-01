@@ -1,15 +1,19 @@
 package main
 
 import (
+	_ "github.com/lib/pq"
 	"fmt"
 	"log"
 	"os"
+	"database/sql"
 
-	"github.com/Lyebon/blog_aggregator/internal/config"	
+	"github.com/Lyebon/blog_aggregator/internal/database"
+	"github.com/Lyebon/blog_aggregator/internal/config"
 )
 
 type state struct {
 	cfg *config.Config
+	db  database.Queries
 }
 
 func main(){
@@ -19,8 +23,16 @@ func main(){
 	}
 	fmt.Printf("Read config: %+v\n", cfg)
 
+	db, err := sql.Open("postgres", cfg.dbURL)
+	if err != nil {
+		log.Fatalf("error opening the database: %v", err)
+	}
+
+	database = database.New(db)
+
 	stt := state{
 		cfg: &cfg,
+		db:	 database,
 	}
 
 	han := make(map[string]func(*state, command) error) 
@@ -28,6 +40,7 @@ func main(){
 		handler:han,
 	}
 	cmds.register("login", handlerLogin)
+	cmds.register("register", handlerRegister)
 
 	line := os.Args
 	if len(line) < 2 {
