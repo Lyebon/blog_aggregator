@@ -76,3 +76,25 @@ func handlerListUsers(s *state, cmd command) error {
 	}
 	return nil
 }
+
+func handlerAddFeed(s *state, cmd command) error {
+	feedURL := "https://www.wagslane.dev/index.xml"
+	feed, err := fetchFeed(context.Background(), feedURL)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Feed Title: %s\n", feed.Channel.Title)
+	fmt.Printf("Feed Link: %s\n", feed.Channel.Link)
+	fmt.Printf("Feed Description: %s\n", feed.Channel.Description)
+
+	for _, item := range feed.Channel.Item {
+		fmt.Printf("Item Title: %s\n", item.Title)
+		fmt.Printf("Item Link: %s\n", item.Link)
+		fmt.Printf("Item Description: %s\n", item.Description)
+		fmt.Printf("Item PubDate: %s\n", item.PubDate)
+		fmt.Println()
+	}
+
+	return nil
+}
