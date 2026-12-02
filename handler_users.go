@@ -98,3 +98,34 @@ func handlerAddFeed(s *state, cmd command) error {
 
 	return nil
 }
+
+func handlerAddFeeds(s *state, cmd command) error {
+	if len(cmd.args) < 2 {
+		return fmt.Errorf("error: not enough arguments. Usage: addfeed <name> <url>")
+	}
+
+	feedName := cmd.args[0]
+	feedURL := cmd.args[1]
+
+	user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
+	if err != nil {
+		return err
+	}
+
+	feedParams := database.CreateFeedsParams{
+		ID:        uuid.New(),
+		CreatedAt: time.Now(),
+		UpdatedAt: time.Now(),
+		Name:      feedName,
+		Url:       feedURL,
+		UserID:    user.ID,
+	}
+
+	_, err = s.db.CreateFeeds(context.Background(), feedParams)
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Feed '%s' with URL '%s' added for user '%s'\n", feedName, feedURL, user.Name)
+	return nil
+}

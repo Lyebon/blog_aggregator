@@ -45,6 +45,7 @@ func main() {
 	cmds.register("reset", handlerDeleteAll)
 	cmds.register("users", handlerListUsers)
 	cmds.register("agg", handlerAddFeed)
+	cmds.register("addfeed", handlerAddFeeds)
 
 	line := os.Args
 	if len(line) < 2 {
