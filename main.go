@@ -2,7 +2,6 @@ package main
 
 import (
 	"database/sql"
-	"fmt"
 	"log"
 	"os"
 
@@ -22,7 +21,6 @@ func main() {
 	if err != nil {
 		log.Fatalf("error reading config: %v", err)
 	}
-	fmt.Printf("Read config: %+v\n", cfg)
 
 	db, err := sql.Open("postgres", cfg.DbURL)
 	if err != nil {
@@ -46,6 +44,9 @@ func main() {
 	cmds.register("users", handlerListUsers)
 	cmds.register("agg", handlerAddFeed)
 	cmds.register("addfeed", handlerAddFeeds)
+	cmds.register("feeds", handlerListFeeds)
+	cmds.register("follow", handlerFollowFeed)
+	cmds.register("following", GetFeedFollowsForUser)
 
 	line := os.Args
 	if len(line) < 2 {
