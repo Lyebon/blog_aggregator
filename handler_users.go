@@ -46,7 +46,7 @@ func handlerRegister(s *state, cmd command) error {
 	if err != nil {
 		return nil
 	}
-	fmt.Printf("User name %v was set", cmd.args[0])
+	fmt.Printf("User name %v was set\n", cmd.args[0])
 	return err
 }
 

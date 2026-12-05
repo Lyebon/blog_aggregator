@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"database/sql"
+	"fmt"
 	"log"
 	"os"
 
@@ -38,15 +40,17 @@ func main() {
 	cmds := commands{
 		handler: han,
 	}
+
 	cmds.register("login", handlerLogin)
 	cmds.register("register", handlerRegister)
 	cmds.register("reset", handlerDeleteAll)
 	cmds.register("users", handlerListUsers)
-	cmds.register("agg", handlerAddFeed)
-	cmds.register("addfeed", handlerAddFeeds)
+	cmds.register("agg", handlerAgg)
+	cmds.register("addfeed", middlewareLoggedIn(handlerAddFeed))
 	cmds.register("feeds", handlerListFeeds)
-	cmds.register("follow", handlerFollowFeed)
-	cmds.register("following", GetFeedFollowsForUser)
+	cmds.register("follow", middlewareLoggedIn(handlerFollow))
+	cmds.register("following", middlewareLoggedIn(handlerListFeedFollows))
+	cmds.register("unfollow", middlewareLoggedIn(handlerUnfollowFeed))
 
 	line := os.Args
 	if len(line) < 2 {
@@ -61,5 +65,15 @@ func main() {
 	err = cmds.run(&stt, cmd)
 	if err != nil {
 		log.Fatalf("error login: %v", err)
+	}
+}
+
+func middlewareLoggedIn(handler func(s *state, cmd command, user database.User) error) func(*state, command) error {
+	return func(s *state, cmd command) error {
+		user, err := s.db.GetUser(context.Background(), s.cfg.CurrentUserName)
+		if err != nil {
+			return fmt.Errorf("error: user not logged in. Please log in first")
+		}
+		return handler(s, cmd, user)
 	}
 }
